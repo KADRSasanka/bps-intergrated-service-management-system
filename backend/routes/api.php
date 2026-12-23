@@ -1,10 +1,36 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Support\Db;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('v1')->group(function () {
+    Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
-Route::get('/v1/health', fn () => response()->json(['status' => 'ok']));
+    // Public
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    // Any signed-in, active user
+    Route::middleware(['auth:sanctum', 'role'])->group(function () {
+        Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        // TEMPORARY: proves each role uses its own SQL login and the session context is set.
+        // Delete this route before the final submission.
+        Route::get('/debug/connection', function (Request $request) {
+            $db = Db::for($request->user());
+
+            return response()->json([
+                'role'                => $request->user()->role,
+                'sql_user'            => $db->selectOne('SELECT USER_NAME() AS v')->v,
+                'session_user_id'     => $db->selectOne("SELECT SESSION_CONTEXT(N'user_id') AS v")->v,
+                'session_customer_id' => $db->selectOne("SELECT SESSION_CONTEXT(N'customer_id') AS v")->v,
+            ]);
+        });
+    });
+
+    // Role-specific routes are added here as endpoints are built, for example:
+    // Route::middleware(['auth:sanctum', 'role:Subject Clerk'])->group(function () { ... });
+});
