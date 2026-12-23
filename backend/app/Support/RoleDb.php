@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
  * Picks the SQL Server connection for the signed-in user's role and tells the
  * database who is acting (used by the audit triggers and vw_my_requests).
  *
- * Usage in a controller:  $db = Db::for($request->user());
+ * Usage in a controller:  $db = RoleDb::for($request->user());
  *                         $db->select('EXEC dbo.sp_cancel_reservation ?, ?', [...]);
  */
-class Db
+class RoleDb
 {
     private const CONNECTIONS = [
         'Admin'         => 'sqlsrv_admin',

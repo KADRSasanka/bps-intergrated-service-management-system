@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'sqlsrv_auth'),
 
     /*
     |--------------------------------------------------------------------------
@@ -112,6 +112,78 @@ return [
             'prefix_indexes' => true,
             // 'encrypt' => env('DB_ENCRYPT', 'yes'),
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        // ---- BPS role connections (database/07SecurityRoles.sql). Default = sqlsrv_auth. ----
+
+        // bps_auth: sign-in, registration, Sanctum tokens
+        'sqlsrv_auth' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'BPS_ServiceDB'),
+            'username' => env('DB_AUTH_USERNAME'),
+            'password' => env('DB_AUTH_PASSWORD'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        // bps_admin: Admin role
+        'sqlsrv_admin' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'BPS_ServiceDB'),
+            'username' => env('DB_ADMIN_USERNAME'),
+            'password' => env('DB_ADMIN_PASSWORD'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        // bps_clerk: Subject Clerk role
+        'sqlsrv_clerk' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'BPS_ServiceDB'),
+            'username' => env('DB_CLERK_USERNAME'),
+            'password' => env('DB_CLERK_PASSWORD'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        // bps_officer: Officer role
+        'sqlsrv_officer' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'BPS_ServiceDB'),
+            'username' => env('DB_OFFICER_USERNAME'),
+            'password' => env('DB_OFFICER_PASSWORD'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+        ],
+
+        // bps_customer: Customer role
+        'sqlsrv_customer' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'BPS_ServiceDB'),
+            'username' => env('DB_CUSTOMER_USERNAME'),
+            'password' => env('DB_CUSTOMER_PASSWORD'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
     ],
