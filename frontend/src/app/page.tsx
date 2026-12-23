@@ -1,15 +1,19 @@
-"use client";
-import { useEffect, useState } from "react";
+'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { homePathFor } from '@/lib/roles';
+
+// "/" only decides where to go: signed in -> home for the role, otherwise -> /login.
 export default function Home() {
-  const [result, setResult] = useState("loading...");
+  const { user, ready } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`)
-      .then((r) => r.json())
-      .then((d) => setResult(JSON.stringify(d)))
-      .catch((e) => setResult("ERROR: " + e.message));
-  }, []);
+    if (!ready) return;
+    router.replace(user ? homePathFor(user.role) : '/login');
+  }, [ready, user, router]);
 
-  return <main className="p-8 text-xl">API status: {result}</main>;
+  return <p className="p-8 text-slate-600">Loading…</p>;
 }
