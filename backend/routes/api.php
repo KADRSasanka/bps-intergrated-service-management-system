@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HallController;
+use App\Http\Controllers\HallReservationController;
 use App\Support\RoleDb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,15 @@ Route::prefix('v1')->group(function () {
                 'session_customer_id' => $db->selectOne("SELECT CAST(SESSION_CONTEXT(N'customer_id') AS INT) AS v")->v,
             ]);
         });
+    });
+
+    // Halls and reservations (docs/api-contract.md sections 6 and 7)
+    Route::middleware(['auth:sanctum', 'role:Customer,Subject Clerk,Admin'])->group(function () {
+        Route::get('/halls', [HallController::class, 'index']);
+        Route::get('/halls/{hallId}/availability', [HallController::class, 'availability'])->whereNumber('hallId');
+    });
+    Route::middleware(['auth:sanctum', 'role:Customer,Subject Clerk'])->group(function () {
+        Route::post('/reservations', [HallReservationController::class, 'store']);
     });
 
     // Role-specific routes are added here as endpoints are built, for example:

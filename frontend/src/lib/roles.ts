@@ -1,16 +1,16 @@
 import type { Role } from '@/types/domain';
 
 /**
- * Where each role lands after signing in.
- * Every role goes to /dashboard for now. When the role screens exist, change it here only
- * (for example Customer -> '/halls', Subject Clerk -> '/clerk/bookings').
+ * Where each role lands after signing in. Change it here only.
+ * Customers go straight to the halls; the other roles use /dashboard until their screens exist.
  */
 export function homePathFor(role: Role): string {
   switch (role) {
+    case 'Customer':
+      return '/halls';
     case 'Admin':
     case 'Subject Clerk':
     case 'Officer':
-    case 'Customer':
       return '/dashboard';
   }
 }

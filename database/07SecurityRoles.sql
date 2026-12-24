@@ -109,6 +109,7 @@ GRANT EXECUTE ON dbo.sp_submit_request     TO role_customer;
 GRANT SELECT  ON dbo.Service_Catalog       TO role_customer;
 GRANT SELECT  ON dbo.Licence_Type          TO role_customer;
 GRANT SELECT  ON dbo.Hall_Photo            TO role_customer;
+GRANT SELECT  ON dbo.Hall                  TO role_customer;
 DENY SELECT, INSERT, UPDATE, DELETE ON dbo.Customer    TO role_customer;
 DENY SELECT, INSERT, UPDATE, DELETE ON dbo.Payment     TO role_customer;
 DENY SELECT, INSERT, UPDATE, DELETE ON dbo.User_Account TO role_customer;
