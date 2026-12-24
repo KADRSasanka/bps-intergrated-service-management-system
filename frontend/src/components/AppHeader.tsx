@@ -11,9 +11,9 @@ export function AppHeader() {
   if (!user) return null;
 
   return (
-    <header className="border-b border-slate-200 bg-white text-slate-900">
+    <header className="border-b border-t-4 border-slate-200 border-t-oxblood bg-white text-slate-900">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <span className="font-semibold text-blue-700">BPS Services</span>
+        <span className="font-extrabold text-oxblood">BPS Services</span>
         <nav className="flex gap-4 text-sm">
           <Link href="/dashboard" className="hover:underline">Dashboard</Link>
           {HALL_ROLES.includes(user.role) ? <Link href="/halls" className="hover:underline">Halls</Link> : null}
@@ -23,7 +23,7 @@ export function AppHeader() {
           <button
             type="button"
             onClick={() => void logout()}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="rounded-full border-2 border-oxblood px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-oxblood hover:bg-oxblood hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet"
           >
             Sign out
           </button>

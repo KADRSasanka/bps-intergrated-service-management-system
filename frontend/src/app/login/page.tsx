@@ -65,19 +65,19 @@ export default function LoginPage() {
   }
 
   const inputClass = (hasError: boolean) =>
-    `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+    `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet ${
       hasError ? 'border-red-500' : 'border-slate-300'
     }`;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-900">
+    <main className="flex min-h-screen items-center justify-center bg-mist p-4 text-slate-900">
       <div className="w-full max-w-sm">
         <header className="mb-6 text-center">
-          <p className="text-sm font-medium uppercase tracking-wide text-blue-700">Badulla Pradeshiya Sabha</p>
-          <h1 className="mt-1 text-2xl font-semibold">Integrated Service Management System</h1>
+          <p className="text-sm font-medium uppercase tracking-wide text-garnet">Badulla Pradeshiya Sabha</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-oxblood">Integrated Service Management System</h1>
         </header>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-xl bg-white p-6 shadow">
+        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-6 shadow">
           <h2 className="text-lg font-semibold">Sign in</h2>
 
           {formError ? (
@@ -123,7 +123,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 mt-1 mr-2 rounded px-2 text-sm text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="absolute inset-y-0 right-0 mt-1 mr-2 rounded px-2 text-sm text-garnet focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -136,7 +136,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-oxblood px-4 py-2 font-bold uppercase tracking-wider text-white hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
@@ -150,7 +150,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setUsername(u)}
-                  className="font-mono text-blue-700 underline"
+                  className="font-mono text-garnet underline"
                 >
                   {u}
                 </button>

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useMemo, useState, type FormEvent } from 'react';
 import { AppHeader } from '@/components/AppHeader';
 import { RequireAuth } from '@/components/RequireAuth';
+import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { getHallAvailability, listHalls } from '@/lib/api/endpoints/halls';
@@ -77,7 +78,7 @@ function explain(e: unknown): { fields: FieldErrors; banner: string } {
 }
 
 const inputClass = (hasError: boolean) =>
-  `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+  `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet ${
     hasError ? 'border-red-500' : 'border-slate-300'
   }`;
 
@@ -147,12 +148,12 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
   const minStart = toDateTimeInputValue(new Date());
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-xl bg-white p-5 shadow">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 shadow">
       <h2 className="text-lg font-semibold">Request a reservation</h2>
 
       {createdId !== null ? (
         <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
-          Request #{createdId} was submitted and is <strong>Pending</strong>. The Sabha will confirm it after approval and the advance payment.
+          Request #{createdId} was submitted and is <StatusBadge status="Pending" />. The Sabha will confirm it after approval and the advance payment.
         </p>
       ) : null}
 
@@ -206,7 +207,7 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
       </Field>
 
       <button type="submit" disabled={submitting}
-        className="w-full rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+        className="w-full rounded-full bg-oxblood px-4 py-2 font-bold uppercase tracking-wider text-white hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
         {submitting ? 'Sending…' : 'Send request'}
       </button>
     </form>
@@ -229,10 +230,10 @@ function HallDetail() {
   const hall = halls.data?.find((h) => h.hallId === hallId);
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div className="min-h-screen bg-mist text-slate-900">
       <AppHeader />
       <main className="mx-auto max-w-5xl p-4">
-        <Link href="/halls" className="text-sm text-blue-700 hover:underline">← All halls</Link>
+        <Link href="/halls" className="text-sm text-garnet hover:underline">← All halls</Link>
 
         {halls.loading ? <p className="mt-4 text-slate-600">Loading…</p> : null}
         {halls.error ? (
@@ -242,14 +243,14 @@ function HallDetail() {
 
         {hall ? (
           <>
-            <h1 className="mt-3 text-2xl font-semibold">{hall.name}</h1>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-oxblood">{hall.name}</h1>
             <p className="mt-1 text-sm text-slate-600">
               Seats up to {hall.capacity} · {formatMoney(hall.rentalCharge)} {CHARGE_BASIS_LABEL[hall.chargeBasis]}
             </p>
             {hall.description ? <p className="mt-2 text-sm text-slate-700">{hall.description}</p> : null}
 
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <section className="rounded-xl bg-white p-5 shadow">
+              <section className="rounded-2xl bg-white p-5 shadow">
                 <h2 className="text-lg font-semibold">Booked times, next {AVAILABILITY_DAYS} days</h2>
                 {availability.loading ? <p className="mt-2 text-sm text-slate-600">Loading…</p> : null}
                 {availability.error ? (
@@ -260,7 +261,7 @@ function HallDetail() {
                 ) : null}
                 <ul className="mt-2 space-y-1 text-sm">
                   {availability.data?.map((slot) => (
-                    <li key={`${slot.start}-${slot.end}`} className="rounded bg-slate-100 px-3 py-1.5">
+                    <li key={`${slot.start}-${slot.end}`} className="rounded bg-mist px-3 py-1.5">
                       {formatDateTime(slot.start)} to {formatDateTime(slot.end)}
                     </li>
                   ))}
@@ -271,7 +272,7 @@ function HallDetail() {
               {canReserve ? (
                 <ReservationForm hall={hall} slots={availability.data ?? []} isClerk={user.role === 'Subject Clerk'} />
               ) : (
-                <p className="rounded-xl bg-white p-5 text-sm text-slate-600 shadow">Reservations are made by customers and the Subject Clerk.</p>
+                <p className="rounded-2xl bg-white p-5 text-sm text-slate-600 shadow">Reservations are made by customers and the Subject Clerk.</p>
               )}
             </div>
           </>
