@@ -41,6 +41,13 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:Customer,Subject Clerk'])->group(function () {
         Route::post('/reservations', [HallReservationController::class, 'store']);
     });
+    Route::middleware(['auth:sanctum', 'role:Subject Clerk,Admin'])->group(function () {
+        Route::get('/reservations', [HallReservationController::class, 'index']);
+    });
+    Route::middleware(['auth:sanctum', 'role:Subject Clerk'])->group(function () {
+        Route::post('/reservations/{id}/approve', [HallReservationController::class, 'approve'])->whereNumber('id');
+        Route::post('/reservations/{id}/cancel', [HallReservationController::class, 'cancel'])->whereNumber('id');
+    });
 
     // Role-specific routes are added here as endpoints are built, for example:
     // Route::middleware(['auth:sanctum', 'role:Subject Clerk'])->group(function () { ... });

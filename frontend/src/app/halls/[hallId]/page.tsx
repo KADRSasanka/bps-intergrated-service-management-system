@@ -24,6 +24,16 @@ import type { BookedSlot, CreateReservationInput, Hall } from '@/types/domain';
 
 const AVAILABILITY_DAYS = 60;
 
+const card = 'rounded-2xl border border-slate-200/80 bg-white/70 p-5 shadow-[0_8px_30px_rgba(2,6,23,0.06)] backdrop-blur';
+const pageStyle = {
+  backgroundImage:
+    'radial-gradient(ellipse 50% 40% at 0% 20%, rgba(114,2,30,0.07), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 90%, rgba(49,46,129,0.08), transparent 70%)',
+};
+const bannerStyle = {
+  backgroundImage:
+    'radial-gradient(ellipse 60% 90% at 0% 0%, rgba(114,2,30,0.5), transparent 70%), radial-gradient(ellipse 50% 80% at 100% 100%, rgba(49,46,129,0.35), transparent 70%)',
+};
+
 interface FormState {
   customerId: string;
   purpose: string;
@@ -78,7 +88,7 @@ function explain(e: unknown): { fields: FieldErrors; banner: string } {
 }
 
 const inputClass = (hasError: boolean) =>
-  `mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-slate-900 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet ${
+  `mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-slate-900 shadow-[inset_0_1px_3px_rgba(2,6,23,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet ${
     hasError ? 'border-red-500' : 'border-slate-300'
   }`;
 
@@ -148,17 +158,17 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
   const minStart = toDateTimeInputValue(new Date());
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 shadow">
+    <form onSubmit={onSubmit} noValidate className={`space-y-4 ${card}`}>
       <h2 className="text-lg font-semibold">Request a reservation</h2>
 
       {createdId !== null ? (
-        <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           Request #{createdId} was submitted and is <StatusBadge status="Pending" />. The Sabha will confirm it after approval and the advance payment.
         </p>
       ) : null}
 
       {banner ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{banner}</p>
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{banner}</p>
       ) : null}
 
       {isClerk ? (
@@ -195,7 +205,7 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
       </div>
 
       {overlapping ? (
-        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           This time overlaps a booking ({formatDateTime(overlapping.start)} to {formatDateTime(overlapping.end)}). You can still
           send the request, but the Sabha may not be able to approve it.
         </p>
@@ -207,7 +217,7 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
       </Field>
 
       <button type="submit" disabled={submitting}
-        className="w-full rounded-full bg-oxblood px-4 py-2 font-bold uppercase tracking-wider text-white hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+        className="w-full rounded-full bg-oxblood px-4 py-3 font-bold uppercase tracking-wider text-white shadow-[0_6px_16px_rgba(114,2,30,0.25)] transition-colors hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
         {submitting ? 'Sending…' : 'Send request'}
       </button>
     </form>
@@ -230,27 +240,29 @@ function HallDetail() {
   const hall = halls.data?.find((h) => h.hallId === hallId);
 
   return (
-    <div className="min-h-screen bg-mist text-slate-900">
+    <div className="min-h-screen bg-mist text-slate-900" style={pageStyle}>
       <AppHeader />
-      <main className="mx-auto max-w-5xl p-4">
-        <Link href="/halls" className="text-sm text-garnet hover:underline">← All halls</Link>
+      <main className="mx-auto max-w-5xl p-4 sm:p-6">
+        <Link href="/halls" className="text-sm font-medium text-garnet hover:underline">← All halls</Link>
 
         {halls.loading ? <p className="mt-4 text-slate-600">Loading…</p> : null}
         {halls.error ? (
-          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(halls.error)}</p>
+          <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(halls.error)}</p>
         ) : null}
         {halls.data && !hall ? <p className="mt-4 text-slate-700">This hall was not found.</p> : null}
 
         {hall ? (
           <>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-oxblood">{hall.name}</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Seats up to {hall.capacity} · {formatMoney(hall.rentalCharge)} {CHARGE_BASIS_LABEL[hall.chargeBasis]}
-            </p>
-            {hall.description ? <p className="mt-2 text-sm text-slate-700">{hall.description}</p> : null}
+            <section className="mt-3 rounded-3xl bg-navy p-6 text-mist shadow-[0_18px_40px_rgba(2,6,23,0.2)] sm:p-8" style={bannerStyle}>
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{hall.name}</h1>
+              <p className="mt-2 text-sm text-slate-300">
+                Seats up to {hall.capacity} · {formatMoney(hall.rentalCharge)} {CHARGE_BASIS_LABEL[hall.chargeBasis]}
+              </p>
+              {hall.description ? <p className="mt-2 text-sm text-slate-300">{hall.description}</p> : null}
+            </section>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <section className="rounded-2xl bg-white p-5 shadow">
+              <section className={card}>
                 <h2 className="text-lg font-semibold">Booked times, next {AVAILABILITY_DAYS} days</h2>
                 {availability.loading ? <p className="mt-2 text-sm text-slate-600">Loading…</p> : null}
                 {availability.error ? (
@@ -259,9 +271,9 @@ function HallDetail() {
                 {availability.data && availability.data.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-700">No bookings. The hall is free in this period.</p>
                 ) : null}
-                <ul className="mt-2 space-y-1 text-sm">
+                <ul className="mt-3 space-y-2 text-sm">
                   {availability.data?.map((slot) => (
-                    <li key={`${slot.start}-${slot.end}`} className="rounded bg-mist px-3 py-1.5">
+                    <li key={`${slot.start}-${slot.end}`} className="rounded-lg border border-slate-200 border-l-4 border-l-garnet bg-white px-3 py-2">
                       {formatDateTime(slot.start)} to {formatDateTime(slot.end)}
                     </li>
                   ))}
@@ -272,7 +284,7 @@ function HallDetail() {
               {canReserve ? (
                 <ReservationForm hall={hall} slots={availability.data ?? []} isClerk={user.role === 'Subject Clerk'} />
               ) : (
-                <p className="rounded-2xl bg-white p-5 text-sm text-slate-600 shadow">Reservations are made by customers and the Subject Clerk.</p>
+                <p className={`${card} text-sm text-slate-600`}>Reservations are made by customers and the Subject Clerk.</p>
               )}
             </div>
           </>
