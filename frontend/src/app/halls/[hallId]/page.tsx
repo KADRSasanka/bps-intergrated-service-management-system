@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo, useState, type FormEvent } from 'react';
-import { AppHeader } from '@/components/AppHeader';
+import { PageBanner, PageShell } from '@/components/PageShell';
 import { RequireAuth } from '@/components/RequireAuth';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
@@ -20,19 +20,10 @@ import {
   toDateTimeInputValue,
   toDateValue,
 } from '@/lib/format';
+import { cardPad, fieldClass, primaryButtonFull } from '@/lib/ui';
 import type { BookedSlot, CreateReservationInput, Hall } from '@/types/domain';
 
 const AVAILABILITY_DAYS = 60;
-
-const card = 'rounded-2xl border border-slate-200/80 bg-white/70 p-5 shadow-[0_8px_30px_rgba(2,6,23,0.06)] backdrop-blur';
-const pageStyle = {
-  backgroundImage:
-    'radial-gradient(ellipse 50% 40% at 0% 20%, rgba(114,2,30,0.07), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 90%, rgba(49,46,129,0.08), transparent 70%)',
-};
-const bannerStyle = {
-  backgroundImage:
-    'radial-gradient(ellipse 60% 90% at 0% 0%, rgba(114,2,30,0.5), transparent 70%), radial-gradient(ellipse 50% 80% at 100% 100%, rgba(49,46,129,0.35), transparent 70%)',
-};
 
 interface FormState {
   customerId: string;
@@ -86,11 +77,6 @@ function explain(e: unknown): { fields: FieldErrors; banner: string } {
   }
   return { fields: {}, banner: errorMessage(e) };
 }
-
-const inputClass = (hasError: boolean) =>
-  `mt-1 block w-full rounded-xl border bg-white px-3 py-2.5 text-slate-900 shadow-[inset_0_1px_3px_rgba(2,6,23,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet ${
-    hasError ? 'border-red-500' : 'border-slate-300'
-  }`;
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
@@ -158,7 +144,7 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
   const minStart = toDateTimeInputValue(new Date());
 
   return (
-    <form onSubmit={onSubmit} noValidate className={`space-y-4 ${card}`}>
+    <form onSubmit={onSubmit} noValidate className={`space-y-4 ${cardPad}`}>
       <h2 className="text-lg font-semibold">Request a reservation</h2>
 
       {createdId !== null ? (
@@ -175,32 +161,32 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
         <Field id="customerId" label="Customer number" error={fieldErrors.customer_id}>
           <input id="customerId" inputMode="numeric" value={form.customerId} onChange={set('customerId')}
             aria-invalid={Boolean(fieldErrors.customer_id)} aria-describedby={fieldErrors.customer_id ? 'customerId-error' : undefined}
-            className={inputClass(Boolean(fieldErrors.customer_id))} />
+            className={fieldClass(Boolean(fieldErrors.customer_id))} />
         </Field>
       ) : null}
 
       <Field id="purpose" label="Purpose of the event" error={fieldErrors.purpose}>
         <input id="purpose" maxLength={200} value={form.purpose} onChange={set('purpose')}
           aria-invalid={Boolean(fieldErrors.purpose)} aria-describedby={fieldErrors.purpose ? 'purpose-error' : undefined}
-          className={inputClass(Boolean(fieldErrors.purpose))} />
+          className={fieldClass(Boolean(fieldErrors.purpose))} />
       </Field>
 
       <Field id="expectedCrowd" label={`Expected number of people (up to ${hall.capacity})`} error={fieldErrors.expected_crowd}>
         <input id="expectedCrowd" type="number" min={1} value={form.expectedCrowd} onChange={set('expectedCrowd')}
           aria-invalid={Boolean(fieldErrors.expected_crowd)} aria-describedby={fieldErrors.expected_crowd ? 'expectedCrowd-error' : undefined}
-          className={inputClass(Boolean(fieldErrors.expected_crowd))} />
+          className={fieldClass(Boolean(fieldErrors.expected_crowd))} />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="start" label="Starts" error={fieldErrors.start_datetime}>
           <input id="start" type="datetime-local" min={minStart} value={form.start} onChange={set('start')}
             aria-invalid={Boolean(fieldErrors.start_datetime)} aria-describedby={fieldErrors.start_datetime ? 'start-error' : undefined}
-            className={inputClass(Boolean(fieldErrors.start_datetime))} />
+            className={fieldClass(Boolean(fieldErrors.start_datetime))} />
         </Field>
         <Field id="end" label="Ends" error={fieldErrors.end_datetime}>
           <input id="end" type="datetime-local" min={form.start || minStart} value={form.end} onChange={set('end')}
             aria-invalid={Boolean(fieldErrors.end_datetime)} aria-describedby={fieldErrors.end_datetime ? 'end-error' : undefined}
-            className={inputClass(Boolean(fieldErrors.end_datetime))} />
+            className={fieldClass(Boolean(fieldErrors.end_datetime))} />
         </Field>
       </div>
 
@@ -213,11 +199,10 @@ function ReservationForm({ hall, slots, isClerk }: { hall: Hall; slots: BookedSl
 
       <Field id="special" label="Special requirements (optional)" error={fieldErrors.special_requirements}>
         <textarea id="special" rows={3} maxLength={500} value={form.special} onChange={set('special')}
-          className={inputClass(Boolean(fieldErrors.special_requirements))} />
+          className={fieldClass(Boolean(fieldErrors.special_requirements))} />
       </Field>
 
-      <button type="submit" disabled={submitting}
-        className="w-full rounded-full bg-oxblood px-4 py-3 font-bold uppercase tracking-wider text-white shadow-[0_6px_16px_rgba(114,2,30,0.25)] transition-colors hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+      <button type="submit" disabled={submitting} className={primaryButtonFull}>
         {submitting ? 'Sending…' : 'Send request'}
       </button>
     </form>
@@ -240,57 +225,54 @@ function HallDetail() {
   const hall = halls.data?.find((h) => h.hallId === hallId);
 
   return (
-    <div className="min-h-screen bg-mist text-slate-900" style={pageStyle}>
-      <AppHeader />
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
-        <Link href="/halls" className="text-sm font-medium text-garnet hover:underline">← All halls</Link>
+    <PageShell>
+      <Link href="/halls" className="text-sm font-medium text-garnet hover:underline">← All halls</Link>
 
-        {halls.loading ? <p className="mt-4 text-slate-600">Loading…</p> : null}
-        {halls.error ? (
-          <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(halls.error)}</p>
-        ) : null}
-        {halls.data && !hall ? <p className="mt-4 text-slate-700">This hall was not found.</p> : null}
+      {halls.loading ? <p className="mt-4 text-slate-600">Loading…</p> : null}
+      {halls.error ? (
+        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(halls.error)}</p>
+      ) : null}
+      {halls.data && !hall ? <p className="mt-4 text-slate-700">This hall was not found.</p> : null}
 
-        {hall ? (
-          <>
-            <section className="mt-3 rounded-3xl bg-navy p-6 text-mist shadow-[0_18px_40px_rgba(2,6,23,0.2)] sm:p-8" style={bannerStyle}>
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{hall.name}</h1>
-              <p className="mt-2 text-sm text-slate-300">
-                Seats up to {hall.capacity} · {formatMoney(hall.rentalCharge)} {CHARGE_BASIS_LABEL[hall.chargeBasis]}
-              </p>
-              {hall.description ? <p className="mt-2 text-sm text-slate-300">{hall.description}</p> : null}
+      {hall ? (
+        <>
+          <PageBanner
+            title={hall.name}
+            className="mt-3"
+            subtitle={`Seats up to ${hall.capacity} · ${formatMoney(hall.rentalCharge)} ${CHARGE_BASIS_LABEL[hall.chargeBasis]}`}
+          >
+            {hall.description ? <p className="mt-2 text-sm text-slate-300">{hall.description}</p> : null}
+          </PageBanner>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <section className={cardPad}>
+              <h2 className="text-lg font-semibold">Booked times, next {AVAILABILITY_DAYS} days</h2>
+              {availability.loading ? <p className="mt-2 text-sm text-slate-600">Loading…</p> : null}
+              {availability.error ? (
+                <p role="alert" className="mt-2 text-sm text-red-700">{errorMessage(availability.error)}</p>
+              ) : null}
+              {availability.data && availability.data.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-700">No bookings. The hall is free in this period.</p>
+              ) : null}
+              <ul className="mt-3 space-y-2 text-sm">
+                {availability.data?.map((slot) => (
+                  <li key={`${slot.start}-${slot.end}`} className="rounded-lg border border-slate-200 border-l-4 border-l-garnet bg-white px-3 py-2">
+                    {formatDateTime(slot.start)} to {formatDateTime(slot.end)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-slate-600">Only approved bookings are shown. Pending requests do not block a time.</p>
             </section>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <section className={card}>
-                <h2 className="text-lg font-semibold">Booked times, next {AVAILABILITY_DAYS} days</h2>
-                {availability.loading ? <p className="mt-2 text-sm text-slate-600">Loading…</p> : null}
-                {availability.error ? (
-                  <p role="alert" className="mt-2 text-sm text-red-700">{errorMessage(availability.error)}</p>
-                ) : null}
-                {availability.data && availability.data.length === 0 ? (
-                  <p className="mt-2 text-sm text-slate-700">No bookings. The hall is free in this period.</p>
-                ) : null}
-                <ul className="mt-3 space-y-2 text-sm">
-                  {availability.data?.map((slot) => (
-                    <li key={`${slot.start}-${slot.end}`} className="rounded-lg border border-slate-200 border-l-4 border-l-garnet bg-white px-3 py-2">
-                      {formatDateTime(slot.start)} to {formatDateTime(slot.end)}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-xs text-slate-600">Only approved bookings are shown. Pending requests do not block a time.</p>
-              </section>
-
-              {canReserve ? (
-                <ReservationForm hall={hall} slots={availability.data ?? []} isClerk={user.role === 'Subject Clerk'} />
-              ) : (
-                <p className={`${card} text-sm text-slate-600`}>Reservations are made by customers and the Subject Clerk.</p>
-              )}
-            </div>
-          </>
-        ) : null}
-      </main>
-    </div>
+            {canReserve ? (
+              <ReservationForm hall={hall} slots={availability.data ?? []} isClerk={user.role === 'Subject Clerk'} />
+            ) : (
+              <p className={`${cardPad} text-sm text-slate-600`}>Reservations are made by customers and the Subject Clerk.</p>
+            )}
+          </div>
+        </>
+      ) : null}
+    </PageShell>
   );
 }
 

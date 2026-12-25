@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AppHeader } from '@/components/AppHeader';
+import { PageBanner, PageShell } from '@/components/PageShell';
 import { RequireAuth } from '@/components/RequireAuth';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
@@ -9,6 +9,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { approveReservation, cancelReservation, listReservations } from '@/lib/api/endpoints/reservations';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format';
+import { card, fieldClass, outlineButton, primaryButton } from '@/lib/ui';
 import type { Reservation, ReservationStatus } from '@/types/domain';
 
 type StatusFilter = '' | ReservationStatus;
@@ -22,25 +23,6 @@ const FILTERS: { value: StatusFilter; label: string }[] = [
 ];
 
 type Mode = 'none' | 'approve' | 'confirm' | 'cancel';
-
-const card = 'rounded-2xl border border-slate-200/80 bg-white/70 shadow-[0_8px_30px_rgba(2,6,23,0.06)] backdrop-blur';
-const pageStyle = {
-  backgroundImage:
-    'radial-gradient(ellipse 50% 40% at 0% 20%, rgba(114,2,30,0.07), transparent 70%), radial-gradient(ellipse 50% 40% at 100% 90%, rgba(49,46,129,0.08), transparent 70%)',
-};
-const bannerStyle = {
-  backgroundImage:
-    'radial-gradient(ellipse 60% 90% at 0% 0%, rgba(114,2,30,0.5), transparent 70%), radial-gradient(ellipse 50% 80% at 100% 100%, rgba(49,46,129,0.35), transparent 70%)',
-};
-
-const fieldClass =
-  'mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-[inset_0_1px_3px_rgba(2,6,23,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet';
-
-const primaryButton =
-  'rounded-full bg-oxblood px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_6px_16px_rgba(114,2,30,0.25)] transition-colors hover:bg-garnet-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
-
-const outlineButton =
-  'rounded-full border border-oxblood/40 bg-white/60 px-4 py-[7px] text-xs font-bold uppercase tracking-wider text-oxblood transition-colors hover:bg-oxblood hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-garnet disabled:opacity-60';
 
 const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 
@@ -156,11 +138,11 @@ function ReservationCard({
               <label htmlFor={`amount-${r.reservationId}`} className="block text-sm font-medium">
                 Advance payment (LKR){mode === 'approve' ? ' (optional)' : ''}
               </label>
-              <input id={`amount-${r.reservationId}`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass} />
+              <input id={`amount-${r.reservationId}`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass()} />
             </div>
             <div>
               <label htmlFor={`receipt-${r.reservationId}`} className="block text-sm font-medium">Receipt number (optional)</label>
-              <input id={`receipt-${r.reservationId}`} maxLength={30} value={receipt} onChange={(e) => setReceipt(e.target.value)} className={fieldClass} />
+              <input id={`receipt-${r.reservationId}`} maxLength={30} value={receipt} onChange={(e) => setReceipt(e.target.value)} className={fieldClass()} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -207,59 +189,54 @@ function ReservationQueue() {
   const totalPages = data ? Math.max(1, Math.ceil(data.meta.total / Math.max(1, data.meta.perPage))) : 1;
 
   return (
-    <div className="min-h-screen bg-mist text-slate-900" style={pageStyle}>
-      <AppHeader />
-      <main className="mx-auto max-w-5xl p-4 sm:p-6">
-        <section className="rounded-3xl bg-navy p-6 text-mist shadow-[0_18px_40px_rgba(2,6,23,0.2)] sm:p-8" style={bannerStyle}>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Hall reservations</h1>
-          <p className="mt-2 text-sm text-slate-300">
-            {canAct ? 'Approve requests, record advance payments and cancel reservations.' : 'You can view reservations. Only the Subject Clerk can change them.'}
-          </p>
-        </section>
+    <PageShell>
+      <PageBanner
+        title="Hall reservations"
+        subtitle={canAct ? 'Approve requests, record advance payments and cancel reservations.' : 'You can view reservations. Only the Subject Clerk can change them.'}
+      />
 
-        <div className={`mt-6 flex flex-wrap items-end gap-4 p-4 ${card}`}>
-          <div>
-            <label htmlFor="status" className="block text-sm font-medium">Show</label>
-            <select id="status" value={status} onChange={(e) => { setStatus(e.target.value as StatusFilter); setPage(1); }} className={fieldClass}>
-              {FILTERS.map((f) => <option key={f.label} value={f.value}>{f.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="date" className="block text-sm font-medium">Event date</label>
-            <input id="date" type="date" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }} className={fieldClass} />
-          </div>
-          <button type="button" onClick={() => { setDate(''); setPage(1); }} className={outlineButton}>Clear date</button>
-          <button type="button" onClick={() => setReload((n) => n + 1)} className={outlineButton}>Refresh</button>
+      <div className={`mt-6 flex flex-wrap items-end gap-4 p-4 ${card}`}>
+        <div>
+          <label htmlFor="status" className="block text-sm font-medium">Show</label>
+          <select id="status" value={status} onChange={(e) => { setStatus(e.target.value as StatusFilter); setPage(1); }} className={fieldClass()}>
+            {FILTERS.map((f) => <option key={f.label} value={f.value}>{f.label}</option>)}
+          </select>
         </div>
+        <div>
+          <label htmlFor="date" className="block text-sm font-medium">Event date</label>
+          <input id="date" type="date" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }} className={fieldClass()} />
+        </div>
+        <button type="button" onClick={() => { setDate(''); setPage(1); }} className={outlineButton}>Clear date</button>
+        <button type="button" onClick={() => setReload((n) => n + 1)} className={outlineButton}>Refresh</button>
+      </div>
 
-        {notice ? <p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p> : null}
+      {notice ? <p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p> : null}
 
-        {loading ? <p className="mt-6 text-slate-600">Loading…</p> : null}
-        {error ? (
-          <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(error)}</p>
-        ) : null}
-        {data && data.items.length === 0 ? <p className="mt-6 text-slate-700">No reservations match.</p> : null}
+      {loading ? <p className="mt-6 text-slate-600">Loading…</p> : null}
+      {error ? (
+        <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorMessage(error)}</p>
+      ) : null}
+      {data && data.items.length === 0 ? <p className="mt-6 text-slate-700">No reservations match.</p> : null}
 
-        <ul className="mt-4 space-y-4">
-          {data?.items.map((r) => (
-            <ReservationCard
-              key={r.reservationId}
-              r={r}
-              canAct={canAct}
-              onChanged={(message) => { setNotice(message); setReload((n) => n + 1); }}
-            />
-          ))}
-        </ul>
+      <ul className="mt-4 space-y-4">
+        {data?.items.map((r) => (
+          <ReservationCard
+            key={r.reservationId}
+            r={r}
+            canAct={canAct}
+            onChanged={(message) => { setNotice(message); setReload((n) => n + 1); }}
+          />
+        ))}
+      </ul>
 
-        {data && totalPages > 1 ? (
-          <nav aria-label="Pages" className="mt-6 flex items-center justify-between text-sm">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={outlineButton}>Previous</button>
-            <span>Page {page} of {totalPages} · {data.meta.total} reservations</span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className={outlineButton}>Next</button>
-          </nav>
-        ) : null}
-      </main>
-    </div>
+      {data && totalPages > 1 ? (
+        <nav aria-label="Pages" className="mt-6 flex items-center justify-between text-sm">
+          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={outlineButton}>Previous</button>
+          <span>Page {page} of {totalPages} · {data.meta.total} reservations</span>
+          <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className={outlineButton}>Next</button>
+        </nav>
+      ) : null}
+    </PageShell>
   );
 }
 
