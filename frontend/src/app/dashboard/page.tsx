@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Building2, CalendarCheck, type LucideIcon } from 'lucide-react';
 import { PageBanner, PageShell } from '@/components/PageShell';
 import { RequireAuth } from '@/components/RequireAuth';
+import { StatsBand } from '@/components/StatsBand';
 import { useAuth } from '@/context/AuthContext';
 import { card, cardHover } from '@/lib/ui';
 
@@ -83,6 +84,8 @@ function DashboardContent() {
           <p className={`${card} p-5 text-sm text-slate-600`}>Your screens are coming next.</p>
         ) : null}
       </div>
+
+      <StatsBand className="mt-6" />
     </PageShell>
   );
 }
